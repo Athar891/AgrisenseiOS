@@ -16,12 +16,18 @@ import Vision
 extension FileManager {
     static let assistantDocumentsURL: URL = {
         let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        let assistantURL = documentsURL.appendingPathComponent("AssistantFiles")
+        var assistantURL = documentsURL.appendingPathComponent("AssistantFiles")
         
         // Create directory if it doesn't exist
         if !FileManager.default.fileExists(atPath: assistantURL.path) {
             try? FileManager.default.createDirectory(at: assistantURL, withIntermediateDirectories: true)
         }
+        
+        // Apply file protection and exclude from backups
+        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: assistantURL.path)
+        var resourceValues = URLResourceValues()
+        resourceValues.isExcludedFromBackup = true
+        try? assistantURL.setResourceValues(resourceValues)
         
         return assistantURL
     }()
@@ -30,7 +36,11 @@ extension FileManager {
         let fileURL = assistantDocumentsURL.appendingPathComponent(fileName)
         
         do {
-            try data.write(to: fileURL)
+            try data.write(to: fileURL, options: [.completeFileProtection])
+            var resourceValues = URLResourceValues()
+            resourceValues.isExcludedFromBackup = true
+            var protectedURL = fileURL
+            try? protectedURL.setResourceValues(resourceValues)
             return fileURL
         } catch {
             print("Failed to save attachment file: \(error)")
