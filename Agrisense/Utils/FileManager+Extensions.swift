@@ -24,10 +24,18 @@ extension FileManager {
         }
         
         // Apply file protection and exclude from backups
-        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: assistantURL.path)
+        do {
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: assistantURL.path)
+        } catch {
+            print("Failed to set file protection for assistant storage: \(error)")
+        }
         var resourceValues = URLResourceValues()
         resourceValues.isExcludedFromBackup = true
-        try? assistantURL.setResourceValues(resourceValues)
+        do {
+            try assistantURL.setResourceValues(resourceValues)
+        } catch {
+            print("Failed to exclude assistant storage from backups: \(error)")
+        }
         
         return assistantURL
     }()
@@ -40,7 +48,11 @@ extension FileManager {
             var resourceValues = URLResourceValues()
             resourceValues.isExcludedFromBackup = true
             var protectedURL = fileURL
-            try? protectedURL.setResourceValues(resourceValues)
+            do {
+                try protectedURL.setResourceValues(resourceValues)
+            } catch {
+                print("Failed to exclude attachment from backups: \(error)")
+            }
             return fileURL
         } catch {
             print("Failed to save attachment file: \(error)")
