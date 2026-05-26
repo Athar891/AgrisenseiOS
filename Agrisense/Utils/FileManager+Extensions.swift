@@ -41,15 +41,14 @@ extension FileManager {
     }()
     
     static func saveAttachmentFile(_ data: Data, withName fileName: String) -> URL? {
-        let fileURL = assistantDocumentsURL.appendingPathComponent(fileName)
+        var fileURL = assistantDocumentsURL.appendingPathComponent(fileName)
         
         do {
             try data.write(to: fileURL, options: [.completeFileProtection])
             var resourceValues = URLResourceValues()
             resourceValues.isExcludedFromBackup = true
-            var protectedURL = fileURL
             do {
-                try protectedURL.setResourceValues(resourceValues)
+                try fileURL.setResourceValues(resourceValues)
             } catch {
                 SecureLogger.error("Failed to exclude attachment from backups.", error: error)
             }
