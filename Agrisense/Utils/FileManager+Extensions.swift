@@ -27,14 +27,14 @@ extension FileManager {
         do {
             try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: assistantURL.path)
         } catch {
-            print("Failed to set file protection for assistant storage: \(error)")
+            SecureLogger.error("Failed to set file protection for assistant storage.", error: error)
         }
         var resourceValues = URLResourceValues()
         resourceValues.isExcludedFromBackup = true
         do {
             try assistantURL.setResourceValues(resourceValues)
         } catch {
-            print("Failed to exclude assistant storage from backups: \(error)")
+            SecureLogger.error("Failed to exclude assistant storage from backups.", error: error)
         }
         
         return assistantURL
@@ -51,11 +51,11 @@ extension FileManager {
             do {
                 try protectedURL.setResourceValues(resourceValues)
             } catch {
-                print("Failed to exclude attachment from backups: \(error)")
+                SecureLogger.error("Failed to exclude attachment from backups.", error: error)
             }
             return fileURL
         } catch {
-            print("Failed to save attachment file: \(error)")
+            SecureLogger.error("Failed to save attachment file.", error: error)
             return nil
         }
     }
