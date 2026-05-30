@@ -162,12 +162,7 @@ class OrderManager: ObservableObject {
         // This can be used for testing purposes
         guard orders.isEmpty else { return }
         
-        // Create some mock orders for demonstration
-        let mockCart1 = Cart(userId: currentUserId)
-        let mockCart2 = Cart(userId: currentUserId)
-        
-        // You would populate these with actual cart items and addresses
-        // This is just for structure - actual implementation would use real data
+        // Placeholder - actual implementation would use real cart data
     }
     
     // MARK: - Statistics

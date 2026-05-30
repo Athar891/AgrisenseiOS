@@ -169,7 +169,7 @@ struct ProfileHeaderView: View {
                                     .scaledToFill()
                                     .frame(width: 100, height: 100)
                                     .clipShape(Circle())
-                            case .failure(let error):
+                            case .failure:
                                 VStack {
                                     Text(user.name.prefix(1).uppercased())
                                         .font(.system(size: 40, weight: .bold))
@@ -198,7 +198,7 @@ struct ProfileHeaderView: View {
                         .foregroundColor(.white)
                 }
             }
-            .onChange(of: userManager.currentUser?.profileImage) { _ in
+            .onChange(of: userManager.currentUser?.profileImage) { _, _ in
                 imageKey = UUID()
             }
             

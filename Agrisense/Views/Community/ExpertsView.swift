@@ -254,7 +254,7 @@ struct RegisterExpertView: View {
 
             db.collection("users").document(user.id).updateData(["isExpert": true]) { _ in }
 
-            var updated = user
+            let updated = user
             userManager.currentUser = updated
 
             dismiss()

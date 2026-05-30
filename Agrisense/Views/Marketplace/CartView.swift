@@ -380,7 +380,7 @@ struct CheckoutView: View {
                 dismiss()
             }
         } message: {
-            if let order = placedOrder {
+            if placedOrder != nil {
                 Text(localizationManager.localizedString(for: "order_placed_with_number"))
                     .fixedSize(horizontal: false, vertical: true)
             } else {

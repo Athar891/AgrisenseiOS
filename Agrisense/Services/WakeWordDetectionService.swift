@@ -57,11 +57,7 @@ class WakeWordDetectionService: NSObject, ObservableObject {
         print("[WakeWord] Speech recognition status: \(speechStatus.rawValue)")
         
         // Request microphone permission
-        let audioStatus = await withCheckedContinuation { continuation in
-            AVAudioSession.sharedInstance().requestRecordPermission { granted in
-                continuation.resume(returning: granted)
-            }
-        }
+        let audioStatus = await AVAudioApplication.requestRecordPermission()
         print("[WakeWord] Microphone status: \(audioStatus)")
         
         await MainActor.run {
@@ -192,7 +188,7 @@ class WakeWordDetectionService: NSObject, ObservableObject {
             // Validate buffer has valid data and size
             let bufferList = buffer.audioBufferList.pointee
             guard bufferList.mNumberBuffers > 0,
-                  let audioBuffer = bufferList.mBuffers.mData,
+                  bufferList.mBuffers.mData != nil,
                   bufferList.mBuffers.mDataByteSize > 0,
                   buffer.frameLength > 0 else {
                 return

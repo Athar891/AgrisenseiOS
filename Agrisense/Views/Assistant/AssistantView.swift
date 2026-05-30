@@ -472,19 +472,21 @@ struct AssistantView: View {
     private func startSilenceDetection() {
         silenceTimer?.invalidate()
         silenceTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [self] _ in
-            let currentLength = voiceService.transcriptionText.count
-            
-            // If text hasn't changed for 1.5 seconds and we have some text, stop listening
-            if currentLength > 0 && currentLength == lastTranscriptionLength {
-                // Wait for another check to confirm silence
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    if voiceService.transcriptionText.count == currentLength {
-                        stopListening()
+            MainActor.assumeIsolated {
+                let currentLength = voiceService.transcriptionText.count
+
+                if currentLength > 0 && currentLength == lastTranscriptionLength {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        MainActor.assumeIsolated {
+                            if voiceService.transcriptionText.count == currentLength {
+                                stopListening()
+                            }
+                        }
                     }
                 }
+
+                lastTranscriptionLength = currentLength
             }
-            
-            lastTranscriptionLength = currentLength
         }
     }
 }

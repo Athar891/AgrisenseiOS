@@ -93,7 +93,7 @@ struct LottieOrbAnimation: View {
                 let (data, _) = try await URLSession.shared.data(from: url)
                 
                 // Try to parse the Lottie animation
-                if let animation = try? JSONDecoder().decode(LottieAnimation.self, from: data) {
+                if (try? JSONDecoder().decode(LottieAnimation.self, from: data)) != nil {
                     await MainActor.run {
                         // Successfully loaded
                         isLoading = false

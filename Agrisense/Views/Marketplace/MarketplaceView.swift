@@ -121,13 +121,13 @@ struct MarketplaceView: View {
                 // Dismiss keyboard when leaving this view
                 isSearchFieldFocused = false
             }
-            .onChange(of: isSearchFieldFocused) { focused in
+            .onChange(of: isSearchFieldFocused) { _, focused in
                 if !focused {
                     // Additional fallback to ensure keyboard is dismissed
                     self.hideKeyboard()
                 }
             }
-            .onChange(of: appState.selectedTab) { newTab in
+            .onChange(of: appState.selectedTab) { _, newTab in
                 // Dismiss keyboard when switching away from market tab
                 if newTab != .market {
                     isSearchFieldFocused = false
@@ -166,7 +166,7 @@ struct MarketplaceView: View {
                 updateCartManager()
                 loadProducts()
             }
-            .onChange(of: userManager.currentUser?.id) { _ in
+            .onChange(of: userManager.currentUser?.id) { _, _ in
                 updateCartManager()
                 loadProducts()
             }

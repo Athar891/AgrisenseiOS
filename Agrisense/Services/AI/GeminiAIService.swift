@@ -88,7 +88,6 @@ class GeminiAIService: @preconcurrency AIService {
     // MARK: - Text-only Messages
     
     func sendMessage(_ message: String, context: AIContext, forVoice: Bool = false) async throws -> AIResponse {
-        let maxAttempts = 5
         var lastError: Error?
         var attemptCount = 0
         
@@ -210,7 +209,7 @@ class GeminiAIService: @preconcurrency AIService {
                 let geminiResponse = try JSONDecoder().decode(GeminiResponse.self, from: data)
                 
                 guard let firstCandidate = geminiResponse.candidates.first,
-                      let content = firstCandidate.content.parts.first?.text else {
+                      let content = firstCandidate.content.parts?.first?.text else {
                     print("[GeminiAI] ⚠️ Invalid response structure from '\(currentModel)'")
                     lastError = AIError.invalidResponse
                     continue // Try next model
@@ -347,7 +346,7 @@ class GeminiAIService: @preconcurrency AIService {
                 let geminiResponse = try JSONDecoder().decode(GeminiResponse.self, from: data)
                 
                 guard let firstCandidate = geminiResponse.candidates.first,
-                      let content = firstCandidate.content.parts.first?.text else {
+                      let content = firstCandidate.content.parts?.first?.text else {
                     throw AIError.invalidResponse
                 }
                 
@@ -673,7 +672,7 @@ struct GeminiCandidate: Codable {
 }
 
 struct GeminiContent: Codable {
-    let parts: [GeminiPart]
+    let parts: [GeminiPart]?
     let role: String?
 }
 

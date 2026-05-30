@@ -144,7 +144,7 @@ struct AddressCollection: Codable {
     
     mutating func updateAddress(_ updatedAddress: DeliveryAddress) {
         if let index = addresses.firstIndex(where: { $0.id == updatedAddress.id }) {
-            var newAddress = updatedAddress
+            let newAddress = updatedAddress
             
             // If setting as default, remove default from others
             if updatedAddress.isDefault {

@@ -9,7 +9,7 @@ import Foundation
 
 // MARK: - Cart Item Model
 struct CartItem: Identifiable, Codable, Equatable {
-    let id = UUID()
+    var id: UUID = UUID()
     let productId: String  // Changed from UUID to String
     let productName: String
     let productDescription: String

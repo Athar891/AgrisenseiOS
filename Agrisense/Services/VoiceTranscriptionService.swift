@@ -26,7 +26,7 @@ class VoiceTranscriptionService: NSObject, ObservableObject {
     private var recognitionTask: SFSpeechRecognitionTask?
     // Prevent concurrent start attempts
     private var isStarting = false
-    nonisolated(unsafe) private let pauseStateLock = NSLock()
+    private let pauseStateLock = NSLock()
     nonisolated(unsafe) private var isPausedForCapture = false
     
     override init() {
@@ -64,11 +64,7 @@ class VoiceTranscriptionService: NSObject, ObservableObject {
         // Request microphone permission (iOS only)
         var audioStatus = false
         #if os(iOS)
-        audioStatus = await withCheckedContinuation { continuation in
-            AVAudioSession.sharedInstance().requestRecordPermission { granted in
-                continuation.resume(returning: granted)
-            }
-        }
+        audioStatus = await AVAudioApplication.requestRecordPermission()
         #else
         // For macOS, assume audio permission is granted
         audioStatus = true
@@ -238,7 +234,7 @@ class VoiceTranscriptionService: NSObject, ObservableObject {
             // Validate buffer has valid data, size, and frames
             let bufferList = buffer.audioBufferList.pointee
             guard bufferList.mNumberBuffers > 0,
-                  let audioBuffer = bufferList.mBuffers.mData,
+                  bufferList.mBuffers.mData != nil,
                   bufferList.mBuffers.mDataByteSize > 0,
                   buffer.frameLength > 0 else {
                 return

@@ -68,7 +68,6 @@ class WeatherViewModel: ObservableObject {
         }
     }
 
-    @available(*, deprecated, message: "Use fetchWeather(for location:) instead")
     func fetchWeather(for city: String) {
         isLoading = true
         errorMessage = nil

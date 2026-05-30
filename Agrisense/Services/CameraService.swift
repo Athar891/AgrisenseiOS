@@ -7,14 +7,14 @@
 //
 
 import SwiftUI
-import AVFoundation
+@preconcurrency import AVFoundation
 import Combine
 
 // MARK: - Camera Service
 @MainActor
 class CameraService: NSObject, ObservableObject {
     @Published var isAuthorized = false
-    @Published var session = AVCaptureSession()
+    nonisolated(unsafe) let session = AVCaptureSession()
     @Published var isCameraOn = false  // Start with camera OFF by default
     @Published var error: Error?
     @Published var permissionDenied = false
@@ -22,9 +22,9 @@ class CameraService: NSObject, ObservableObject {
     @Published var setupAttempts = 0
     @Published var isSessionRunning = false
     
-    private var videoOutput: AVCaptureVideoDataOutput?
-    private var videoDevice: AVCaptureDevice?
-    private var videoInput: AVCaptureDeviceInput?
+    nonisolated(unsafe) private var videoOutput: AVCaptureVideoDataOutput?
+    nonisolated(unsafe) private var videoDevice: AVCaptureDevice?
+    nonisolated(unsafe) private var videoInput: AVCaptureDeviceInput?
     let maxSetupAttempts = 3
     private let sessionQueue = DispatchQueue(label: "com.agrisense.camera.session")
     private var isSessionConfigured = false
@@ -231,8 +231,8 @@ class CameraService: NSObject, ObservableObject {
                     
                     // Set video orientation
                     if let connection = videoOutput.connection(with: .video) {
-                        if connection.isVideoOrientationSupported {
-                            connection.videoOrientation = .portrait
+                        if connection.isVideoRotationAngleSupported(90) {
+                            connection.videoRotationAngle = 90
                         }
                         if connection.isVideoMirroringSupported {
                             connection.isVideoMirrored = false
@@ -389,8 +389,8 @@ class CameraService: NSObject, ObservableObject {
             // Update video orientation for the new connection
             if let videoOutput = self.videoOutput,
                let connection = videoOutput.connection(with: .video) {
-                if connection.isVideoOrientationSupported {
-                    connection.videoOrientation = .portrait
+                if connection.isVideoRotationAngleSupported(90) {
+                    connection.videoRotationAngle = 90
                 }
                 if connection.isVideoMirroringSupported {
                     connection.isVideoMirrored = (newPosition == .front)
@@ -417,7 +417,7 @@ class CameraService: NSObject, ObservableObject {
 }
 
 // MARK: - AVCaptureVideoDataOutputSampleBufferDelegate
-extension CameraService: @preconcurrency AVCaptureVideoDataOutputSampleBufferDelegate {
+extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
     nonisolated func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         // Convert sample buffer to UIImage
         guard let imageBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
@@ -496,8 +496,8 @@ class CameraPreviewView: UIView {
         
         // Ensure proper orientation
         DispatchQueue.main.async { [weak self] in
-            if let connection = self?.previewLayer.connection, connection.isVideoOrientationSupported {
-                connection.videoOrientation = .portrait
+            if let connection = self?.previewLayer.connection, connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
             }
         }
     }
@@ -516,8 +516,8 @@ class CameraPreviewView: UIView {
             self.previewLayer.frame = self.bounds
             
             // Set video orientation
-            if let connection = self.previewLayer.connection, connection.isVideoOrientationSupported {
-                connection.videoOrientation = .portrait
+            if let connection = self.previewLayer.connection, connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
             }
             
             print("📹 Camera preview layer configured - session running: \\(session.isRunning)")
@@ -529,8 +529,8 @@ class CameraPreviewView: UIView {
         previewLayer.frame = bounds
         
         // Ensure connection is properly oriented
-        if let connection = previewLayer.connection, connection.isVideoOrientationSupported {
-            connection.videoOrientation = .portrait
+        if let connection = previewLayer.connection, connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 90
         }
     }
 }

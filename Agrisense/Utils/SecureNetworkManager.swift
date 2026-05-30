@@ -48,7 +48,8 @@ class SecureNetworkManager: NSObject {
     
     private func validateServerTrust(_ serverTrust: SecTrust, for host: String) -> Bool {
         // Get server certificate chain
-        guard let serverCertificate = SecTrustGetCertificateAtIndex(serverTrust, 0) else {
+        guard let certChain = SecTrustCopyCertificateChain(serverTrust) as? [SecCertificate],
+              let serverCertificate = certChain.first else {
             #if DEBUG
             print("[SecureNetworkManager] Failed to get server certificate")
             #endif
