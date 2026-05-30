@@ -247,8 +247,9 @@ struct SignInView: View {
         let currentBundleId = Bundle.main.bundleIdentifier ?? ""
         print("🔍 Current Bundle ID: \(currentBundleId)")
         
-        if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
-           let plist = NSDictionary(contentsOfFile: path),
+        if let url = Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist"),
+           let data = try? Data(contentsOf: url),
+           let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? NSDictionary,
            let configuredBundleId = plist["BUNDLE_ID"] as? String {
             print("🔍 Configured Bundle ID: \(configuredBundleId)")
             if currentBundleId != configuredBundleId {

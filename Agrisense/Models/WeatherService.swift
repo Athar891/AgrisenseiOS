@@ -35,7 +35,6 @@ class WeatherService {
         performForecastRequest(with: url, completion: completion)
     }
 
-    @available(*, deprecated, message: "Use fetchWeather(for location:) instead")
     func fetchWeather(for city: String, completion: @escaping (Result<WeatherData, Error>) -> Void) {
         guard let encodedCity = city.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let url = URL(string: "\(baseURL)?q=\(encodedCity)&appid=\(apiKey)&units=metric") else {

@@ -235,16 +235,18 @@ protocol ErrorManager {
 
 // MARK: - Error Handling Middleware
 
+private let _sharedErrorHandlingMiddleware = ErrorHandlingMiddleware()
+
 @MainActor
 class ErrorHandlingMiddleware: ObservableObject, ErrorManager {
-    static let shared = ErrorHandlingMiddleware()
+    nonisolated static var shared: ErrorHandlingMiddleware { _sharedErrorHandlingMiddleware }
     
     @Published var currentError: ErrorResponse?
     @Published var errorHistory: [ErrorLogEntry] = []
     
     private let maxErrorHistory = 50
     
-    private init() {}
+    nonisolated fileprivate init() {}
     
     nonisolated func handle(_ error: Error, context: ErrorContext) -> ErrorResponse {
         // Convert to AgriSenseError if needed

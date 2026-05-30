@@ -175,12 +175,13 @@ struct AddCropView: View {
                 
                 // MARK: - Crop Image Section (Optional)
                 Section(header: Text(localizationManager.localizedString(for: "crop_image_optional"))) {
+                    let snapshotCropImage = viewModel.cropImage
                     PhotosPicker(
                         selection: $selectedImage,
                         matching: .images,
                         photoLibrary: .shared()
                     ) {
-                        if let cropImage = viewModel.cropImage {
+                        if let cropImage = snapshotCropImage {
                             Image(uiImage: cropImage)
                                 .resizable()
                                 .aspectRatio(contentMode: .fill)

@@ -98,9 +98,11 @@ enum ConnectionType: String {
 
 // MARK: - Network Monitor
 
+private let _sharedNetworkMonitor = NetworkMonitor()
+
 @MainActor
 class NetworkMonitor: ObservableObject {
-    static let shared = NetworkMonitor()
+    nonisolated static var shared: NetworkMonitor { _sharedNetworkMonitor }
     
     @Published var status: NetworkStatus = .unknown
     @Published var connectionType: ConnectionType = .unknown
@@ -120,9 +122,9 @@ class NetworkMonitor: ObservableObject {
     private var latencyHistory: [TimeInterval] = []
     private let maxLatencyHistory = 10
     
-    nonisolated private init() {
+    nonisolated fileprivate init() {
         Task { @MainActor in
-            await self.startMonitoring()
+            self.startMonitoring()
         }
     }
     

@@ -247,7 +247,6 @@ class LiveAIService: ObservableObject, @preconcurrency ScreenRecordingDelegate {
         // Monitor transcription changes to detect when user starts speaking
         transcriptionMonitorTask = Task { @MainActor in
             var lastTranscription = ""
-            var lastTranscriptionTime = Date()
             
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 100_000_000) // Check every 0.1s
@@ -258,8 +257,6 @@ class LiveAIService: ObservableObject, @preconcurrency ScreenRecordingDelegate {
                 let transcriptionChanged = !currentTranscription.isEmpty && currentTranscription != lastTranscription
                 
                 if transcriptionChanged {
-                    lastTranscriptionTime = Date()
-                    
                     // Filter out wake word phrases to prevent false state changes
                     let isWakeWordPhrase = currentTranscription.lowercased().contains("hey ai") || 
                                           currentTranscription.lowercased().contains("hay ai") ||
@@ -315,11 +312,9 @@ class LiveAIService: ObservableObject, @preconcurrency ScreenRecordingDelegate {
         isPaused = true
         currentState = .paused
         isListening = false
-        Task {
-            await voiceService.stopRecording()
-        }
+        voiceService.stopRecording()
     }
-    
+
     func resumeSession() {
         guard isPaused else {
             print("⚠️ Session not paused, ignoring resume")
@@ -373,7 +368,7 @@ class LiveAIService: ObservableObject, @preconcurrency ScreenRecordingDelegate {
         Task {
             // Stop voice transcription first
             if voiceService.isRecording {
-                await voiceService.stopRecording()
+                voiceService.stopRecording()
                 print("✅ Voice transcription stopped")
             }
             
@@ -800,7 +795,7 @@ class LiveAIService: ObservableObject, @preconcurrency ScreenRecordingDelegate {
             }
             
             // Resume auto-processing after backoff (for rate limits)
-            if let rateLimitTime = lastRateLimitTime {
+            if lastRateLimitTime != nil {
                 let backoffSeconds = min(pow(2.0, Double(rateLimitRetryCount)), 30.0)
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: UInt64(backoffSeconds * 1_000_000_000))
@@ -1121,12 +1116,11 @@ class LiveAIService: ObservableObject, @preconcurrency ScreenRecordingDelegate {
         // This is critical - the mic picks up TTS audio and creates feedback loop
         let wasRecording = voiceService.isRecording
         if wasRecording {
-            await voiceService.stopRecording()
+            voiceService.stopRecording()
             print("🔇 Voice transcription paused during TTS")
         }
         
         // Clear any accumulated transcription to prevent stale text from being processed
-        let previousTranscription = voiceService.transcriptionText
         voiceService.transcriptionText = ""
         
         // Small delay to let audio session transition smoothly

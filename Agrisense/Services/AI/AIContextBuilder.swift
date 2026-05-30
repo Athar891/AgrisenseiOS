@@ -60,7 +60,7 @@ class AIContextBuilder {
         return DeviceContext(
             platform: "iOS",
             version: systemVersion,
-            language: Locale.current.languageCode ?? "en",
+            language: Locale.current.language.languageCode?.identifier ?? "en",
             timezone: TimeZone.current.identifier,
             connectivity: "Unknown",
             batteryLevel: nil,

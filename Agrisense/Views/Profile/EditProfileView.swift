@@ -56,7 +56,7 @@ struct EditProfileView: View {
                                             .scaledToFill()
                                             .frame(width: 100, height: 100)
                                             .clipShape(Circle())
-                                    case .failure(let error):
+                                    case .failure:
                                         VStack {
                                             Text(user.name.prefix(1).uppercased())
                                                 .font(.system(size: 40, weight: .bold))
@@ -157,7 +157,7 @@ struct EditProfileView: View {
                     location = user.location ?? ""
                 }
             }
-            .onChange(of: selectedPhoto) { newValue in
+            .onChange(of: selectedPhoto) { _, newValue in
                 Task {
                     if let newValue = newValue {
                         await loadImageForCropping(from: newValue)

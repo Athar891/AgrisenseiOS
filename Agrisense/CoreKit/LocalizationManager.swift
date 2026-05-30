@@ -1,31 +1,26 @@
 import Foundation
 import Combine
 
+private let _sharedLocalizationManager = LocalizationManager()
+
 @MainActor
 public final class LocalizationManager: ObservableObject {
-    public static let shared = LocalizationManager()
+    nonisolated public static var shared: LocalizationManager { _sharedLocalizationManager }
 
-    @Published public private(set) var currentLocale: Locale
-    @Published public private(set) var currentLanguageCode: String?
+    @Published public private(set) var currentLocale: Locale = .current
+    @Published public private(set) var currentLanguageCode: String? = nil
 
     private let userDefaultsKey = "selectedLanguageCode"
     nonisolated(unsafe) private var bundle: Bundle = .main
 
-    private init() {
-        // Initialize with default values
-        let savedCode = UserDefaults.standard.string(forKey: "selectedLanguageCode")
-        
-        if let code = savedCode {
-            self.currentLanguageCode = code
-            self.currentLocale = Locale(identifier: code)
-        } else {
-            self.currentLanguageCode = nil
-            self.currentLocale = Locale.current
-        }
-        
-        // Update bundle after initialization if we have a code
-        if let code = savedCode {
-            updateBundle(for: code)
+    nonisolated fileprivate init() {
+        Task { @MainActor in
+            let savedCode = UserDefaults.standard.string(forKey: "selectedLanguageCode")
+            if let code = savedCode {
+                self.currentLanguageCode = code
+                self.currentLocale = Locale(identifier: code)
+                self.updateBundle(for: code)
+            }
         }
     }
 
@@ -82,15 +77,13 @@ public final class LocalizationManager: ObservableObject {
         }
         
         // Notify SwiftUI views to update
-        DispatchQueue.main.async {
-            self.objectWillChange.send()
-        }
+        objectWillChange.send()
         
         // Post notification for dynamic UI update
         NotificationCenter.default.post(name: .languageChanged, object: nil)
     }
 
-    private func updateBundle(for code: String) {
+    nonisolated private func updateBundle(for code: String) {
         // Try exact code (e.g. "bn"), then try language component (e.g. from "bn-IN" -> "bn")
         if let path = Bundle.main.path(forResource: code, ofType: "lproj"), let b = Bundle(path: path) {
             bundle = b
